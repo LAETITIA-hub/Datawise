@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% block title %}Check usage{% endblock %}
+{% block content %}
+  <section class="hero">
+    <p class="eyebrow">Internet data usage</p>
+    <h1>See how long your <em>data</em> will last.</h1>
+    <p class="lede">Enter the bundle you bought and what is left. DataWise works out what you have used, how fast you are using it, how many days remain, and whether you have crossed the warning limit you set.</p>
+  </section>
+
+  <div class="check-layout">
+    <form class="panel" method="post" action="{{ url_for('dashboard') }}">
+      <h2>Check a bundle</h2>
+      <div class="fields">
+        <div>
+          <label for="initial_gb">Initial bundle (GB)</label>
+          <input id="initial_gb" name="initial_gb" inputmode="decimal" required value="{{ form.initial_gb }}">
+        </div>
+        <div>
+          <label for="remaining_gb">Remaining data (GB)</label>
+          <input id="remaining_gb" name="remaining_gb" inputmode="decimal" required value="{{ form.remaining_gb }}">
+        </div>
+        <div>
+          <label for="time_elapsed">Time elapsed (days)</label>
+          <input id="time_elapsed" name="time_elapsed" inputmode="decimal" required value="{{ form.time_elapsed }}">
+          <p class="hint">Days since this bundle started.</p>
+        </div>
+        <div>
+          <label for="threshold_percent">Warning limit (%)</label>
+          <input id="threshold_percent" name="threshold_percent" inputmode="decimal" required value="{{ form.threshold_percent }}">
+          <p class="hint">Warn when usage reaches this percent. 80 is a useful default.</p>
+        </div>
+        <div>
+          <label for="validity_days">Validity (days, optional)</label>
+          <input id="validity_days" name="validity_days" inputmode="numeric" value="{{ form.validity_days }}">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="button" type="submit">Calculate usage</button>
+        {% if report %}
+          <a class="button secondary" href="{{ url_for('clear_check') }}">Clear result</a>
+        {% endif %}
+      </div>
+      <ol class="formula-list">
+        <li>Consumed = initial − remaining</li>
+        <li>Average = consumed ÷ time elapsed</li>
+        <li>Estimated time = remaining ÷ average</li>
+        <li>Alert when the percent used reaches your limit</li>
+      </ol>
+    </form>
+
+    <section class="instrument {% if report and report.alert %}is-alert{% endif %}" aria-live="polite">
+      {% if report %}
+        <p class="eyebrow">{% if report.alert %}Limit reached{% else %}Within your limit{% endif %}</p>
+        <p class="readout"><span>{{ report.percentage_consumed|num(1) }}%</span> used</p>
+        {% if report.estimated_days is not none %}
+          <p class="readout-sub">About {{ report.estimated_days|days }} left at this pace</p>
+        {% else %}
+          <p class="readout-sub">Estimated time is unavailable</p>
+        {% endif %}
+        <div class="bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ report.percentage_consumed|num(1) }}" aria-label="Percent of the bundle used">
+          <span style="width: {{ [report.percentage_consumed, 100]|min }}%"></span>
+        </div>
+        <dl class="stats">
+          <div>
+            <dt>Consumed</dt>
+            <dd>{{ report.consumed_gb|num }} GB</dd>
+          </div>
+          <div>
+            <dt>Remaining</dt>
+            <dd>{{ report.remaining_gb|num }} GB</dd>
+          </div>
+          <div>
+            <dt>Average / day</dt>
+            <dd>{% if report.average_per_day is not none %}{{ report.average_per_day|num }} GB{% else %}—{% endif %}</dd>
+          </div>
+          <div>
+            <dt>Estimated time</dt>
+            <dd>{% if report.estimated_days is not none %}{{ report.estimated_days|days }}{% else %}—{% endif %}</dd>
+          </div>
+        </dl>
+        <p class="banner {% if report.alert %}bad{% else %}ok{% endif %}" {% if report.alert %}role="alert"{% endif %}>{{ report.alert_message }}</p>
+        {% if report.estimate_note %}
+          <p class="note">{{ report.estimate_note }}</p>
+        {% endif %}
+        {% if report.expiry_note %}
+          <p class="note">{{ report.expiry_note }}</p>
+        {% endif %}
+        <ol class="steps">
+          {% for step in report.steps %}
+            <li>{{ step }}</li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="eyebrow">Result</p>
+        <p class="empty-title">Your result will show up here.</p>
+        <ul class="waiting">
+          <li>Data consumed and data remaining</li>
+          <li>Average use per day</li>
+          <li>Estimated days left</li>
+          <li>A warning if you pass your limit</li>
+        </ul>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="stack">
+    <div class="section-head">
+      <h2>Bundles you are monitoring</h2>
+      <p>Save a bundle and record what is left on later days. Each new reading updates the consumed data, the average, the estimate, and the alert.</p>
+    </div>
+
+    {% if monitored %}
+      <div class="bundle-list">
+        {% for item in monitored %}
+          <article class="bundle-card">
+            <header class="bundle-head">
+              <div>
+                <h3>{{ item.bundle.name }}</h3>
+                <p class="meta">
+                  Started {{ item.bundle.started_on|when }}
+                  · {{ item.bundle.initial_gb|num }} GB
+                  · alert at {{ item.bundle.threshold_percent|num(1) }}%
+                  {% if item.bundle.validity_days %}· {{ item.bundle.validity_days }} day validity{% endif %}
+                  {% if item.bundle.price is not none %}· {{ item.bundle.currency }} {{ item.bundle.price|num }}{% endif %}
+                </p>
+              </div>
+              {% if item.report %}
+                <p class="pill {% if item.report.alert %}bad{% else %}ok{% endif %}">
+                  {{ item.report.percentage_consumed|num(1) }}% used
+                </p>
+              {% else %}
+                <p class="pill">No reading yet</p>
+              {% endif %}
+            </header>
+
+            {% if item.report %}
+              <dl class="stats light">
+                <div>
+                  <dt>Consumed</dt>
+                  <dd>{{ item.report.consumed_gb|num }} GB</dd>
+                </div>
+                <div>
+                  <dt>Remaining</dt>
+                  <dd>{{ item.report.remaining_gb|num }} GB</dd>
+                </div>
+                <div>
+                  <dt>Average / day</dt>
+                  <dd>{% if item.report.average_per_day is not none %}{{ item.report.average_per_day|num }} GB{% else %}—{% endif %}</dd>
+                </div>
+                <div>
+                  <dt>Estimated time</dt>
+                  <dd>{% if item.report.estimated_days is not none %}{{ item.report.estimated_days|days }}{% else %}—{% endif %}</dd>
+                </div>
+              </dl>
+              <p class="banner {% if item.report.alert %}bad{% else %}ok{% endif %}">{{ item.report.alert_message }}</p>
+              {% if item.report.estimate_note %}<p class="note dark">{{ item.report.estimate_note }}</p>{% endif %}
+              {% if item.report.expiry_note %}<p class="note dark">{{ item.report.expiry_note }}</p>{% endif %}
+              {% if item.bundle.price is not none %}
+                <p class="note dark">This bundle costs {{ item.bundle.currency }} {{ (item.bundle.price / item.bundle.initial_gb)|rate }} per GB ({{ item.bundle.price|num }} ÷ {{ item.bundle.initial_gb|num }}).</p>
+              {% endif %}
+              <details>
+                <summary>Show the working</summary>
+                <ol class="steps dark">
+                  {% for step in item.report.steps %}
+                    <li>{{ step }}</li>
+                  {% endfor %}
+                </ol>
+              </details>
+            {% else %}
+              <p class="note dark">Add a reading of the remaining data to calculate usage.</p>
+            {% endif %}
+
+            {% if item.readings %}
+              <ul class="history">
+                {% for reading in item.readings %}
+                  <li>
+                    <span>{{ reading.recorded_on|when }} · {{ reading.remaining_gb|num }} GB left</span>
+                    <form method="post" action="{{ url_for('delete_reading', bundle_id=item.bundle.id, reading_id=reading.id) }}">
+                      <button class="text-button" type="submit">Remove</button>
+                    </form>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+
+            <form class="inline-form" method="post" action="{{ url_for('add_reading', bundle_id=item.bundle.id) }}">
+              <div>
+                <label for="remaining-{{ item.bundle.id }}">Remaining now (GB)</label>
+                <input id="remaining-{{ item.bundle.id }}" name="remaining_gb" inputmode="decimal" required>
+              </div>
+              <div>
+                <label for="recorded-{{ item.bundle.id }}">Date</label>
+                <input id="recorded-{{ item.bundle.id }}" name="recorded_on" type="date" required value="{{ today }}">
+              </div>
+              <button class="button" type="submit">Save reading</button>
+            </form>
+
+            <form method="post" action="{{ url_for('delete_bundle', bundle_id=item.bundle.id) }}" onsubmit="return confirm('Remove this bundle and its readings?');">
+              <button class="text-button danger" type="submit">Remove bundle</button>
+            </form>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-copy">No saved bundles yet. The check above is enough for a one-off calculation. Save a bundle when you want a record you can update.</p>
+    {% endif %}
+
+    <details class="panel" {% if bundle_open %}open{% endif %}>
+      <summary>Monitor a bundle over time</summary>
+      <form method="post" action="{{ url_for('create_bundle') }}">
+        <div class="fields">
+          <div>
+            <label for="bundle_name">Bundle name</label>
+            <input id="bundle_name" name="name" required maxlength="60" value="{{ bundle_form.name }}" placeholder="Study weekly">
+          </div>
+          <div>
+            <label for="bundle_initial">Initial bundle (GB)</label>
+            <input id="bundle_initial" name="initial_gb" inputmode="decimal" required value="{{ bundle_form.initial_gb }}">
+          </div>
+          <div>
+            <label for="started_on">Start date</label>
+            <input id="started_on" name="started_on" type="date" required value="{{ bundle_form.started_on }}">
+          </div>
+          <div>
+            <label for="bundle_threshold">Warning limit (%)</label>
+            <input id="bundle_threshold" name="threshold_percent" inputmode="decimal" required value="{{ bundle_form.threshold_percent }}">
+          </div>
+          <div>
+            <label for="bundle_validity">Validity (days, optional)</label>
+            <input id="bundle_validity" name="validity_days" inputmode="numeric" value="{{ bundle_form.validity_days }}">
+          </div>
+          <div>
+            <label for="bundle_price">Price (optional)</label>
+            <input id="bundle_price" name="price" inputmode="decimal" value="{{ bundle_form.price }}">
+          </div>
+          <div>
+            <label for="bundle_currency">Currency</label>
+            <input id="bundle_currency" name="currency" maxlength="8" value="{{ bundle_form.currency }}">
+          </div>
+          <div>
+            <label for="bundle_remaining">Remaining now (GB, optional)</label>
+            <input id="bundle_remaining" name="remaining_gb" inputmode="decimal" value="{{ bundle_form.remaining_gb }}">
+          </div>
+          <div>
+            <label for="bundle_recorded">Reading date</label>
+            <input id="bundle_recorded" name="recorded_on" type="date" value="{{ bundle_form.recorded_on }}">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="button" type="submit">Save bundle</button>
+        </div>
+      </form>
+    </details>
+  </section>
+{% endblock %}

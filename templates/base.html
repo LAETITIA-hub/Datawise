@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DataWise{% endblock %} · DataWise</title>
+  <meta name="description" content="DataWise tracks internet bundle usage, estimates how long data will last, and compares packages by cost per GB.">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="shell">
+    <header class="site-header">
+      <a class="brand" href="{{ url_for('dashboard') }}">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="2" y="18" width="5" height="10" rx="1.5"></rect>
+          <rect x="10" y="13" width="5" height="15" rx="1.5"></rect>
+          <rect x="18" y="8" width="5" height="20" rx="1.5"></rect>
+          <rect x="26" y="3" width="5" height="25" rx="1.5"></rect>
+        </svg>
+        DataWise
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="{{ url_for('dashboard') }}" {% if active == 'check' %}aria-current="page"{% endif %}>Check usage</a>
+        <a href="{{ url_for('compare') }}" {% if active == 'compare' %}aria-current="page"{% endif %}>Compare bundles</a>
+        <a href="{{ url_for('about') }}" {% if active == 'about' %}aria-current="page"{% endif %}>The project</a>
+      </nav>
+    </header>
+    <main id="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flashes">
+            {% for category, message in messages %}
+              <p class="flash {{ category }}" role="status">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+      <p>DataWise keeps every figure you enter in a file on this computer. It does not connect to a mobile network.</p>
+    </footer>
+  </div>
+</body>
+</html>

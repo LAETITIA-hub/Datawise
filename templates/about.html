@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}The project{% endblock %}
+{% block content %}
+  <section class="hero">
+    <p class="eyebrow">Project overview</p>
+    <h1>A practical system for everyday <em>data bundles</em>.</h1>
+    <p class="lede">DataWise is a Python application that helps a person watch an internet bundle, estimate how long the remaining data will last, and judge which package offers better value for money.</p>
+  </section>
+
+  <article class="prose">
+    <section>
+      <h2>Background</h2>
+      <p>Internet access is part of studying, streaming, and staying in touch. People buy bundles for those tasks, then lose track of how much they have used and how soon they will need another one. Comparing two offers is also awkward when the prices, sizes, and validity periods are all different.</p>
+    </section>
+
+    <section>
+      <h2>Problem</h2>
+      <p>Many people finish a bundle without a clear record of what they consumed or how long the rest would have lasted. That makes it harder to plan the next purchase. A lower price is not always the better buy if the bundle contains fewer gigabytes.</p>
+    </section>
+
+    <section>
+      <h2>Aim</h2>
+      <p>To provide an internet data usage tracking and bundle comparison system that monitors consumption, estimates bundle duration, and identifies affordable packages.</p>
+    </section>
+
+    <section>
+      <h2>Objectives</h2>
+      <ul>
+        <li>Enter and monitor internet bundle information.</li>
+        <li>Calculate data consumed and data remaining.</li>
+        <li>Estimate how long the remaining data will last from average consumption.</li>
+        <li>Warn when usage reaches a chosen limit.</li>
+        <li>Compare packages by price, data volume, and validity.</li>
+        <li>Calculate cost per GB so the better value is easier to see.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>How the calculations work</h2>
+      <p>The system uses arithmetic and conditions. Each algorithm is a method on <code>DataUsageCalculator</code> or <code>PackageRanker</code>.</p>
+
+      <h3>Data consumed</h3>
+      <p class="formula">Data consumed = initial data − remaining data</p>
+      <p>The user enters the bundle size and what is left. The difference is what has been used.</p>
+
+      <h3>Average usage</h3>
+      <p class="formula">Average usage = data consumed ÷ time elapsed</p>
+      <p>Time elapsed is the number of days since the bundle started, or the days between the start date and the latest saved reading.</p>
+
+      <h3>Estimated remaining time</h3>
+      <p class="formula">Estimated time = remaining data ÷ average usage</p>
+      <p>If the average usage is zero, DataWise says there is insufficient usage information to calculate the estimated time.</p>
+
+      <h3>Usage alert</h3>
+      <p class="formula">Percentage consumed = (data consumed ÷ initial data) × 100</p>
+      <p>If that percentage has reached the warning limit, the page shows a warning. Otherwise it shows the remaining data without a warning.</p>
+
+      <h3>Package comparison</h3>
+      <p class="formula">Cost per GB = bundle price ÷ bundle size in GB</p>
+      <p>Packages in the same currency are listed from the lowest cost per GB to the highest. Each card also shows the validity period.</p>
+    </section>
+
+    <section>
+      <h2>A worked example</h2>
+      <p>A 10 GB bundle has 4 GB left after 6 days, and the warning limit is 80%.</p>
+      <ul>
+        <li>Consumed = 10 − 4 = 6 GB.</li>
+        <li>Average = 6 ÷ 6 = 1 GB per day.</li>
+        <li>Estimated time = 4 ÷ 1 = 4 days.</li>
+        <li>Percentage consumed = (6 ÷ 10) × 100 = 60%, which is under 80%, so there is no warning.</li>
+      </ul>
+      <p>A package priced at 18 for 25 GB costs 18 ÷ 25 = 0.72 per GB. A 6 GB package at 6 costs 1 per GB, so the larger package is the better value on price per gigabyte. Its validity period is still shown, because a long validity and a short one answer different needs.</p>
+    </section>
+
+    <section>
+      <h2>Technologies</h2>
+      <ul>
+        <li>Python for the objects, calculations, and saved records.</li>
+        <li>A browser interface, so the same application runs on Windows, Linux, and macOS.</li>
+        <li>Flask serves the pages. The usage logic does not depend on the web framework and can be tested on its own.</li>
+        <li>Records are stored in a JSON file on the computer that runs DataWise.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>What you need</h2>
+      <p>A computer with at least 4 GB of RAM, a keyboard, and a pointing device is enough. Install Python 3.12 or newer, then open this project in Visual Studio Code, Cursor, or another editor. The steps are in the README.</p>
+    </section>
+
+    <section>
+      <h2>Limitations</h2>
+      <ul>
+        <li>Usage starts from figures the user types. DataWise does not read the phone or the router.</li>
+        <li>The duration estimate is only as accurate as the usage that was entered.</li>
+        <li>There is no live connection to a mobile network provider.</li>
+        <li>Package rankings depend on the prices and sizes the user enters.</li>
+        <li>This version is for one person on one computer. It does not sync accounts online.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Conclusion</h2>
+      <p>DataWise brings consumption, a duration estimate, a usage alert, and a cost-per-GB comparison into one place. The Python classes model a bundle, a reading, and a package, and the calculator applies the formulas that turn those records into a decision a person can use.</p>
+    </section>
+  </article>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+  <section class="hero">
+    <p class="eyebrow">404</p>
+    <h1>That page is not part of DataWise.</h1>
+    <p class="lede"><a href="{{ url_for('dashboard') }}">Back to the usage check</a></p>
+  </section>
+{% endblock %}

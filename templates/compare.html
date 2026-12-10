@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Compare bundles{% endblock %}
+{% block content %}
+  <section class="hero">
+    <p class="eyebrow">Bundle comparison</p>
+    <h1>Which package costs less <em>per gigabyte</em>?</h1>
+    <p class="lede">Enter the price, size, and validity of each package. DataWise divides price by gigabytes and lists them from the lowest cost per GB to the highest. Validity stays visible so a cheap gigabyte on a very short plan is not the only fact you see.</p>
+  </section>
+
+  <form class="panel" method="post" action="{{ url_for('compare') }}">
+    <h2>Add a package</h2>
+    <div class="fields">
+      <div>
+        <label for="name">Package name</label>
+        <input id="name" name="name" required maxlength="60" value="{{ form.name }}" placeholder="Monthly 25 GB">
+      </div>
+      <div>
+        <label for="price">Price</label>
+        <input id="price" name="price" inputmode="decimal" required value="{{ form.price }}">
+      </div>
+      <div>
+        <label for="size_gb">Data size (GB)</label>
+        <input id="size_gb" name="size_gb" inputmode="decimal" required value="{{ form.size_gb }}">
+      </div>
+      <div>
+        <label for="validity_days">Validity (days)</label>
+        <input id="validity_days" name="validity_days" inputmode="numeric" required value="{{ form.validity_days }}">
+      </div>
+      <div>
+        <label for="currency">Currency</label>
+        <input id="currency" name="currency" maxlength="8" value="{{ form.currency }}" placeholder="USD">
+        <p class="hint">Compare packages in the same currency. USD, UGX, KES, and ZAR all work.</p>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="button" type="submit">Add to comparison</button>
+    </div>
+  </form>
+
+  <section class="stack">
+    <div class="section-head">
+      <h2>Ranked by cost per GB</h2>
+      <p>Cost per GB = price ÷ size in GB. The fullest bar is the best value in that currency.</p>
+    </div>
+
+    {% if rankings %}
+      {% for group in rankings %}
+        <h3 class="currency-label">{{ group.currency }}</h3>
+        <ol class="rank-list">
+          {% for item in group.ranked %}
+            <li class="rank-card {% if item.best_value %}is-best{% endif %}">
+              <p class="rank-no">{{ "%02d"|format(item.rank) }}</p>
+              <div>
+                <h3>
+                  {{ item.package.name }}
+                  {% if item.best_value %}<span class="best">Best value</span>{% endif %}
+                </h3>
+                <p class="meta">
+                  {{ item.package.currency }} {{ item.package.price|num }}
+                  · {{ item.package.size_gb|num }} GB
+                  · {{ item.package.validity_days }} day validity
+                </p>
+                <p class="working">{{ item.package.price|num }} ÷ {{ item.package.size_gb|num }} GB = {{ item.package.currency }} {{ item.cost_per_gb|rate }} per GB</p>
+              </div>
+              <p class="cost">{{ item.package.currency }} {{ item.cost_per_gb|rate }}<small>per GB</small></p>
+              <div class="bar light" aria-hidden="true">
+                <span style="width: {{ [item.value_percent, 100]|min }}%"></span>
+              </div>
+              <form method="post" action="{{ url_for('delete_package', package_id=item.package.id) }}">
+                <button class="text-button" type="submit">Remove</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ol>
+      {% endfor %}
+    {% else %}
+      <p class="empty-copy">No packages yet. Add the offers you are choosing between, or load the three example packages to see the ranking.</p>
+    {% endif %}
+
+    <div class="tool-row">
+      <form method="post" action="{{ url_for('add_examples') }}">
+        <label class="inline-label" for="example_currency">Example currency</label>
+        <input id="example_currency" name="currency" maxlength="8" value="{{ form.currency }}">
+        <button class="button secondary" type="submit">Add example packages</button>
+      </form>
+      {% if package_count %}
+        <form method="post" action="{{ url_for('clear_packages') }}" onsubmit="return confirm('Remove every package from this comparison?');">
+          <button class="text-button danger" type="submit">Clear comparison</button>
+        </form>
+      {% endif %}
+    </div>
+    <p class="hint">Daily Pass, Study Week, and Month Saver use fictional prices so you can try the comparison.</p>
+  </section>
+{% endblock %}
