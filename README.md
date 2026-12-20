@@ -1,4 +1,4 @@
-# Project group members
+## Project group members
 
 Laetitia Kamangu (Group leader)
 Joy Muthoni
