@@ -1,4 +1,4 @@
-"""Number and date formatting shared by the calculator and the website"""
+"""Number and date formatting shared by the calculator and the website."""
 
 from __future__ import annotations
 
