@@ -1,4 +1,4 @@
-"""Mathematical algorithms used by DataWise.
+"""Mathematical algorithms used by DataWise
 
 Each method follows one algorithm from the project specification:
 data consumed, average usage, estimated remaining time, usage alert,
