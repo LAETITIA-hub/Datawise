@@ -1,4 +1,4 @@
-"""Domain objects for bundles, readings, packages, and usage reports"""
+"""Domain objects for bundles, readings, packages, and usage reports."""
 
 from __future__ import annotations
 
