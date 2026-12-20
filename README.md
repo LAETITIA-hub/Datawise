@@ -1,8 +1,10 @@
 # Project group members
+
 Laetitia Kamangu (Group leader)
 Joy Muthoni
 David Isiye
 Humphrey Okoth
+
 # DataWise
 
 DataWise is a Python website for tracking an internet bundle and comparing packages by cost per gigabyte.
