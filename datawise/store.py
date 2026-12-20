@@ -1,4 +1,4 @@
-"""JSON storage for saved bundles and comparison packages."""
+"""JSON storage for saved bundles and comparison packages"""
 
 from __future__ import annotations
 
