@@ -1,6 +1,6 @@
 ## Project group members
 
-Laetitia Kamangu (Group leader)
+Laetitia Kamangu 
 Joy Muthoni
 David Isiye
 Humphrey Okoth
